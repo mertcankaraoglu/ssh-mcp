@@ -1,4 +1,4 @@
-# MCP SSH Server 🚀
+# SSH MCP Server 🚀
 
 Manage your Ubuntu/Linux servers from your Windows computer using **natural language**! This MCP (Model Context Protocol) server enables you to control your remote servers through conversation via Claude Desktop or Cursor IDE by establishing SSH connections.
 
@@ -58,7 +58,7 @@ Sadece config dosyanıza ekleyin:
       "command": "npx",
       "args": [
         "-y",
-        "git+https://github.com/mertcankaraoglu/local-mcp-ssh.git#main"
+        "git+https://github.com/mertcankaraoglu/ssh-mcp.git#main"
       ]
     }
   }
@@ -74,8 +74,8 @@ Sadece config dosyanıza ekleyin:
 ### 1. Projeyi İndirin
 
 ```bash
-git clone https://github.com/mertcankaraoglu/local-mcp-ssh.git
-cd local-mcp-ssh
+git clone https://github.com/mertcankaraoglu/ssh-mcp.git
+cd ssh-mcp
 ```
 
 ### 2. Bağımlılıkları Yükleyin
@@ -99,7 +99,7 @@ Kullandığınız uygulamaya göre aşağıdaki adımları izleyin:
   "mcpServers": {
     "ssh": {
       "command": "node",
-      "args": ["C:\\Users\\KULLANICI_ADINIZ\\local-mcp-ssh\\index.js"]
+      "args": ["C:\\Users\\KULLANICI_ADINIZ\\ssh-mcp\\index.js"]
     }
   }
 }
@@ -114,7 +114,7 @@ Kullandığınız uygulamaya göre aşağıdaki adımları izleyin:
   "mcpServers": {
     "ssh": {
       "command": "node",
-      "args": ["/tam/yol/local-mcp-ssh/index.js"]
+      "args": ["/tam/yol/ssh-mcp/index.js"]
     }
   }
 }
@@ -131,7 +131,7 @@ Kullandığınız uygulamaya göre aşağıdaki adımları izleyin:
   "mcpServers": {
     "ssh": {
       "command": "node",
-      "args": ["C:\\Users\\KULLANICI_ADINIZ\\local-mcp-ssh\\index.js"]
+      "args": ["C:\\Users\\KULLANICI_ADINIZ\\ssh-mcp\\index.js"]
     }
   }
 }
@@ -146,7 +146,7 @@ Kullandığınız uygulamaya göre aşağıdaki adımları izleyin:
   "mcpServers": {
     "ssh": {
       "command": "node",
-      "args": ["/tam/yol/local-mcp-ssh/index.js"]
+      "args": ["/tam/yol/ssh-mcp/index.js"]
     }
   }
 }
@@ -292,8 +292,8 @@ Instead of traditional SSH management, you can handle your tasks by simply telli
 ### 1. Clone the Project
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/local-mcp-ssh.git
-cd local-mcp-ssh
+git clone https://github.com/YOUR_USERNAME/ssh-mcp.git
+cd ssh-mcp
 ```
 
 ### 2. Install Dependencies
@@ -332,7 +332,7 @@ Open `~/Library/Application Support/Claude/claude_desktop_config.json`:
   "mcpServers": {
     "ssh": {
       "command": "node",
-      "args": ["/full/path/local-mcp-ssh/index.js"]
+      "args": ["/full/path/ssh-mcp/index.js"]
     }
   }
 }
@@ -364,7 +364,7 @@ Open `%APPDATA%\Cursor\User\globalStorage\saoudrizwan.claude-dev\settings\cline_
   "mcpServers": {
     "ssh": {
       "command": "node",
-      "args": ["/full/path/local-mcp-ssh/index.js"]
+      "args": ["/full/path/ssh-mcp/index.js"]
     }
   }
 }
