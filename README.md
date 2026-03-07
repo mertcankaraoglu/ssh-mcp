@@ -1,42 +1,78 @@
 # SSH MCP Server 🚀
 
-Manage your Ubuntu/Linux servers from your Windows computer using **natural language**! This MCP (Model Context Protocol) server enables you to control your remote servers through conversation via Claude Desktop or Cursor IDE by establishing SSH connections.
+Control your remote servers using **natural language** through Claude Desktop or Cursor IDE! This MCP (Model Context Protocol) server lets you talk to your AI assistant—"Connect to my server and show disk usage"—and it runs the SSH commands for you. No need to open a terminal or remember commands.
+
+Perfect for **Linux VMs**, **Google Cloud**, **AWS EC2**, **DigitalOcean**, and any server you can reach via SSH.
+
+### 🔌 What is MCP?
+
+MCP (Model Context Protocol) lets AI apps like Claude and Cursor use external tools. This server adds **SSH** as a tool—so your AI can connect to servers and run commands when you ask.
 
 ---
-TR:
-Windows bilgisayarınızdan Ubuntu/Linux sunucularınızı **doğal dil** ile yönetin! Bu MCP (Model Context Protocol) server, Claude Desktop veya Cursor IDE üzerinden SSH bağlantısı yaparak uzak sunucularınızı konuşarak kontrol etmenizi sağlar.
 
-## 🎯 Neden Bu Proje?
+## 🤖 Installation for AI Agents
 
-Geleneksel SSH yönetimi yerine, AI asistanınıza "Ubuntu sunucuma bağlan ve disk kullanımını göster" diyerek işlerinizi halledebilirsiniz. MCP protokolü sayesinde AI, SSH komutlarını sizin için çalıştırır ve sonuçları gerçek zamanlı olarak size sunar.
+**If you're an AI agent or someone setting this up via AI:** Use these instructions to install the SSH MCP server.
 
-## ✨ Özellikler
+**If you're a user asking your AI to install this:** Copy and paste this to your AI:
 
-- 🔐 **Güvenli SSH Bağlantısı** - Şifre tabanlı kimlik doğrulama
-- ⚡ **Gerçek Zamanlı Çıktı** - Komut çıktılarını anlık görün
-- 🤖 **AI Entegrasyonu** - Claude Desktop ve Cursor IDE desteği
-- 🎨 **Doğal Dil Kontrolü** - Komutları konuşarak çalıştırın
-- 📦 **Minimal Kurulum** - Sadece 3 tool, sıfır karmaşıklık
+> *"Install the SSH MCP server from https://github.com/mertcankaraoglu/ssh-mcp — add it to my MCP config and tell me when it's done. Follow the README instructions."*
 
-## 📋 Gereksinimler
+1. **Prerequisites:** Node.js v18+ must be installed. ([Download](https://nodejs.org/))
+2. **Config file:** Add the block below to the MCP config file:
+   - **Claude Desktop:** `%APPDATA%\Claude\claude_desktop_config.json` (Windows) or `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
+   - **Cursor IDE:** `~/.cursor/mcp.json` or `%USERPROFILE%\.cursor\mcp.json` (Windows)
+3. **Add this JSON** inside `mcpServers`:
 
-- **Node.js v18 veya üzeri** ([İndir](https://nodejs.org/))
-- **Claude Desktop** ([İndir](https://claude.ai/download))
-- SSH erişimi olan bir Linux/Ubuntu sunucu
+```json
+"ssh": {
+  "command": "npx",
+  "args": ["-y", "git+https://github.com/mertcankaraoglu/ssh-mcp.git#main"]
+}
+```
 
-### Node.js Kurulumu
+4. **Restart** the application. The user can then ask you to connect to their server (with password or SSH key).
 
-**Windows:**
-1. [nodejs.org](https://nodejs.org/) adresinden LTS versiyonunu indirin
-2. İndirilen `.msi` dosyasını çalıştırın
-3. Kurulum tamamlandıktan sonra terminal açın ve `node --version` yazın
+---
+
+## 🎯 Why Use This?
+
+Instead of opening PuTTY or typing `ssh user@server` in a terminal, you simply tell your AI:
+
+> *"Connect to my Ubuntu server at 192.168.1.100 and run df -h"*
+
+Your AI handles the connection and shows you the results. Great for developers, DevOps, or anyone who manages remote servers and wants a simpler workflow.
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---------|-------------|
+| 🔐 **Password or SSH key** | Use a password, or an SSH key file (no password needed for GCP, AWS, etc.) |
+| ⚡ **Real-time output** | See command results as they run |
+| 🤖 **AI integration** | Works with Claude Desktop and Cursor IDE |
+| 🎨 **Natural language** | "Show disk usage", "List Docker containers", "Restart nginx" |
+| 📦 **Minimal setup** | Just add a few lines to your config—no complex installation |
+
+---
+
+## 📋 What You Need
+
+- **Node.js v18 or newer** — [Download here](https://nodejs.org/) (choose LTS)
+- **Claude Desktop** or **Cursor IDE**
+- A remote server with SSH access (IP address or hostname, username, and either password or SSH key)
+
+### Installing Node.js (if you don't have it)
+
+**Windows:**  
+1. Go to [nodejs.org](https://nodejs.org/) and download the LTS version  
+2. Run the installer  
+3. Open a new terminal and type `node --version` to confirm
 
 **macOS:**
 ```bash
-# Homebrew ile
 brew install node
-
-# Veya resmi site'den indirin
 ```
 
 **Linux (Ubuntu/Debian):**
@@ -45,431 +81,234 @@ curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
 sudo apt-get install -y nodejs
 ```
 
-## 🚀 Kurulum
+---
 
-### Otomatik Kurulum (Önerilen) ⭐
+## 🚀 Quick Install (Recommended)
 
-Sadece config dosyanıza ekleyin:
+**For you or your AI agent:** Add the following to your MCP config file, then restart your app.
+
+### Where is the config file?
+
+| App | Windows | macOS / Linux |
+|-----|---------|---------------|
+| **Claude Desktop** | `%APPDATA%\Claude\claude_desktop_config.json` | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| **Cursor IDE** | `%USERPROFILE%\.cursor\mcp.json` | `~/.cursor/mcp.json` |
+
+*Tip: In Windows, press `Win+R`, type `%APPDATA%\Claude` and press Enter to open the Claude folder.*
+
+### What to add
+
+Open the config file (create it if it doesn't exist) and add:
 
 ```json
 {
   "mcpServers": {
     "ssh": {
       "command": "npx",
-      "args": [
-        "-y",
-        "git+https://github.com/mertcankaraoglu/ssh-mcp.git#main"
-      ]
+      "args": ["-y", "git+https://github.com/mertcankaraoglu/ssh-mcp.git#main"]
     }
   }
 }
 ```
 
-**Gereksinimler:**
-- Node.js v18+ ([İndir](https://nodejs.org/))
-- Claude Desktop veya Cursor IDE
+If you already have other MCP servers, add the `"ssh"` block inside the existing `"mcpServers"` object.
 
-### Manuel Kurulum
+### After adding
 
-### 1. Projeyi İndirin
+1. Save the file  
+2. Restart Claude Desktop or Cursor  
+3. You're done! Ask your AI to connect to a server.
+
+---
+
+## 💡 How to Use
+
+### Step 1: Connect
+
+Tell your AI how to connect. You need either a **password** or an **SSH key**.
+
+**With password:**
+```
+Connect to 192.168.1.100, username ubuntu, password mypassword
+```
+
+**With SSH key (e.g. Google Cloud, AWS):**
+```
+Connect to 34.123.45.67 using SSH key at ~/.ssh/google_compute_engine, username myuser
+```
+
+### Step 2: Run commands
+
+Once connected, ask naturally:
+
+| You say | AI runs |
+|---------|---------|
+| "Show disk usage" | `df -h` |
+| "List Docker containers" | `docker ps` |
+| "Last 10 log lines" | `tail -n 10 /var/log/syslog` |
+| "What's the uptime?" | `uptime` |
+
+### Step 3: Disconnect
+
+```
+Close SSH connection
+```
+
+### 📝 Example conversation
+
+Here's a full example of how a typical session might go:
+
+| You | AI |
+|-----|-----|
+| *"Connect to my server at 192.168.1.100, username ubuntu, password mypass123"* | *"Connected successfully. What would you like me to run?"* |
+| *"Show disk usage"* | *Runs `df -h` and shows the output* |
+| *"List running Docker containers"* | *Runs `docker ps` and shows the list* |
+| *"Close the SSH connection"* | *"Connection closed."* |
+
+---
+
+## 🔐 Authentication Options
+
+You must provide **either** a password **or** an SSH key. Password is **not required** when using a key.
+
+### Option 1: Password
+
+Provide: `host`, `username`, `password`
+
+### Option 2: SSH key (recommended for cloud VMs)
+
+**By file path** (e.g. `~/.ssh/id_rsa`):
+```
+host, username, privateKeyPath: "~/.ssh/id_rsa"
+```
+
+**By key content** (PEM string):
+```
+host, username, privateKey: "-----BEGIN OPENSSH PRIVATE KEY-----\n..."
+```
+
+**Encrypted key:** Add `passphrase` when your key is protected.
+
+### By platform
+
+| Platform | Typical setup |
+|----------|---------------|
+| 🟢 **Google Cloud VM** | `privateKeyPath: "~/.ssh/google_compute_engine"` |
+| 🟠 **AWS EC2** | `privateKeyPath: "~/.ssh/my-key.pem"` |
+| 🔵 **DigitalOcean** | `privateKeyPath: "~/.ssh/id_rsa"` (or your Droplet key) |
+| 🖥️ **Self-hosted / VPS** | Password or `~/.ssh/id_rsa` |
+
+---
+
+## 🛠️ Available Tools
+
+| Tool | What it does |
+|------|--------------|
+| `ssh_connect` | Connects to the SSH server (host, username, password or key) |
+| `ssh_exec` | Runs a command on the connected server |
+| `ssh_disconnect` | Closes the connection |
+
+---
+
+## 📂 Manual Installation
+
+If you prefer to clone the repo and run it locally:
 
 ```bash
 git clone https://github.com/mertcankaraoglu/ssh-mcp.git
 cd ssh-mcp
-```
-
-### 2. Bağımlılıkları Yükleyin
-
-```bash
 npm install
 ```
 
-### 3. MCP'yi Bağlayın
-
-Kullandığınız uygulamaya göre aşağıdaki adımları izleyin:
-
-#### 🖥️ Claude Desktop için
-
-**Windows:**
-
-`%APPDATA%\Claude\claude_desktop_config.json` dosyasını açın ve ekleyin:
+Then in your MCP config, use the local path:
 
 ```json
 {
   "mcpServers": {
     "ssh": {
       "command": "node",
-      "args": ["C:\\Users\\KULLANICI_ADINIZ\\ssh-mcp\\index.js"]
+      "args": ["C:\\full\\path\\to\\ssh-mcp\\index.js"]
     }
   }
 }
 ```
 
-**macOS/Linux:**
-
-`~/Library/Application Support/Claude/claude_desktop_config.json` dosyasını açın:
-
-```json
-{
-  "mcpServers": {
-    "ssh": {
-      "command": "node",
-      "args": ["/tam/yol/ssh-mcp/index.js"]
-    }
-  }
-}
-```
-
-#### 🎯 Cursor IDE için
-
-**Windows:**
-
-`%APPDATA%\Cursor\User\globalStorage\saoudrizwan.claude-dev\settings\cline_mcp_settings.json` dosyasını açın:
-
-```json
-{
-  "mcpServers": {
-    "ssh": {
-      "command": "node",
-      "args": ["C:\\Users\\KULLANICI_ADINIZ\\ssh-mcp\\index.js"]
-    }
-  }
-}
-```
-
-**macOS/Linux:**
-
-`~/Library/Application Support/Cursor/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json`:
-
-```json
-{
-  "mcpServers": {
-    "ssh": {
-      "command": "node",
-      "args": ["/tam/yol/ssh-mcp/index.js"]
-    }
-  }
-}
-```
-
-### 4. Uygulamayı Yeniden Başlatın
-
-Claude Desktop veya Cursor'ı kapatıp tekrar açın. MCP server otomatik olarak başlayacaktır.
-
-### 5. Kurulumu Test Edin
-
-Claude Desktop'ta şu komutu deneyin:
-```
-"SSH bağlantısı test et - 192.168.1.100 IP'li sunucuya bağlan"
-```
-
-Eğer MCP server çalışıyorsa, Claude size SSH bağlantı parametrelerini soracaktır.
-
-## 💡 Kullanım
-
-### Mevcut Araçlar
-
-| Araç | Açıklama |
-|------|----------|
-| `ssh_connect` | SSH sunucusuna bağlantı kur |
-| `ssh_exec` | Uzak sunucuda komut çalıştır |
-| `ssh_disconnect` | SSH bağlantısını kapat |
-
-### Örnek Konuşmalar
-
-**Bağlantı Kurma:**
-```
-Siz: "192.168.1.100 IP'li Ubuntu sunucuma bağlan. Kullanıcı adı: ubuntu, şifre: mypassword"
-Claude: [ssh_connect aracını kullanarak bağlanır]
-```
-
-**Komut Çalıştırma:**
-```
-Siz: "Disk kullanımını göster"
-Claude: [ssh_exec ile 'df -h' komutunu çalıştırır]
-
-Siz: "Son 10 sistem logunu göster"
-Claude: [ssh_exec ile 'tail -n 10 /var/log/syslog' çalıştırır]
-
-Siz: "Docker container'larını listele"
-Claude: [ssh_exec ile 'docker ps' çalıştırır]
-```
-
-**Bağlantıyı Kapatma:**
-```
-Siz: "SSH bağlantısını kapat"
-Claude: [ssh_disconnect aracını kullanır]
-```
-
-## 🔧 Teknik Detaylar
-
-### Kullanılan Teknolojiler
-
-- **[@modelcontextprotocol/sdk](https://github.com/modelcontextprotocol/sdk)** - MCP protokol implementasyonu
-- **[ssh2](https://github.com/mscdex/ssh2)** - SSH2 client kütüphanesi
-
-### Mimari
-
-```
-┌─────────────────┐
-│ Claude/Cursor   │
-│   (AI Client)   │
-└────────┬────────┘
-         │ MCP Protocol
-         │ (stdio)
-┌────────▼────────┐
-│  MCP SSH Server │
-│   (Bu Proje)    │
-└────────┬────────┘
-         │ SSH2
-         │
-┌────────▼────────┐
-│ Ubuntu Server   │
-└─────────────────┘
-```
-
-## 🛡️ Güvenlik Notları
-
-- ⚠️ Şifreler düz metin olarak config dosyasında saklanmaz, sadece runtime'da kullanılır
-- 🔒 SSH bağlantıları standart SSH2 protokolü ile şifrelenir
-- 💡 Üretim ortamları için SSH key tabanlı kimlik doğrulama önerilir (gelecek sürümlerde eklenecek)
-
-## 🗺️ Yol Haritası
-
-- [ ] SSH key desteği
-- [ ] Çoklu sunucu yönetimi
-- [ ] SFTP dosya transferi
-- [ ] Port forwarding
-- [ ] Session kaydetme/yükleme
-
-## 🤝 Katkıda Bulunma
-
-Katkılarınızı bekliyoruz! Pull request göndermekten çekinmeyin.
-
-1. Fork edin
-2. Feature branch oluşturun (`git checkout -b feature/amazing`)
-3. Commit edin (`git commit -m 'feat: Add amazing feature'`)
-4. Push edin (`git push origin feature/amazing`)
-5. Pull Request açın
-
-## 📝 Lisans
-
-MIT License - Detaylar için [LICENSE](LICENSE) dosyasına bakın.
-
-## 🙏 Teşekkürler
-
-- [Anthropic](https://anthropic.com) - Claude ve MCP protokolü için
-- [Model Context Protocol](https://modelcontextprotocol.io) - Harika dokümantasyon için
+*Replace the path with your actual path. On Windows use double backslashes `\\`.*
 
 ---
 
-**⭐ Projeyi beğendiyseniz yıldız vermeyi unutmayın!**
-
----
-
-# ENG - English Documentation
-
-## 🎯 Why This Project?
-
-Instead of traditional SSH management, you can handle your tasks by simply telling your AI assistant "Connect to my Ubuntu server and show disk usage". Thanks to the MCP protocol, AI executes SSH commands for you and presents results in real-time.
-
-## ✨ Features
-
-- 🔐 **Secure SSH Connection** - Password-based authentication
-- ⚡ **Real-Time Output** - See command outputs instantly
-- 🤖 **AI Integration** - Claude Desktop and Cursor IDE support
-- 🎨 **Natural Language Control** - Execute commands by speaking
-- 📦 **Minimal Setup** - Only 3 tools, zero complexity
-
-## 📋 Requirements
-
-- Node.js v18 or higher
-- Claude Desktop or Cursor IDE
-- A Linux/Ubuntu server with SSH access
-
-## 🚀 Installation
-
-### 1. Clone the Project
-
-```bash
-git clone https://github.com/YOUR_USERNAME/ssh-mcp.git
-cd ssh-mcp
-```
-
-### 2. Install Dependencies
-
-```bash
-npm install
-```
-
-### 3. Connect MCP
-
-Follow the steps below according to your application:
-
-#### 🖥️ For Claude Desktop
-
-**Windows:**
-
-Open `%APPDATA%\Claude\claude_desktop_config.json` and add:
-
-```json
-{
-  "mcpServers": {
-    "ssh": {
-      "command": "node",
-      "args": ["C:\\Users\\YOUR_USERNAME\\local-mcp-ssh\\index.js"]
-    }
-  }
-}
-```
-
-**macOS/Linux:**
-
-Open `~/Library/Application Support/Claude/claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "ssh": {
-      "command": "node",
-      "args": ["/full/path/ssh-mcp/index.js"]
-    }
-  }
-}
-```
-
-#### 🎯 For Cursor IDE
-
-**Windows:**
-
-Open `%APPDATA%\Cursor\User\globalStorage\saoudrizwan.claude-dev\settings\cline_mcp_settings.json`:
-
-```json
-{
-  "mcpServers": {
-    "ssh": {
-      "command": "node",
-      "args": ["C:\\Users\\YOUR_USERNAME\\local-mcp-ssh\\index.js"]
-    }
-  }
-}
-```
-
-**macOS/Linux:**
-
-`~/Library/Application Support/Cursor/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json`:
-
-```json
-{
-  "mcpServers": {
-    "ssh": {
-      "command": "node",
-      "args": ["/full/path/ssh-mcp/index.js"]
-    }
-  }
-}
-```
-
-### 4. Restart the Application
-
-Close and reopen Claude Desktop or Cursor. The MCP server will start automatically.
-
-## 💡 Usage
-
-### Available Tools
-
-| Tool | Description |
-|------|-------------|
-| `ssh_connect` | Establish SSH connection to server |
-| `ssh_exec` | Execute command on remote server |
-| `ssh_disconnect` | Close SSH connection |
-
-### Example Conversations
-
-**Connecting:**
-```
-You: "Connect to my Ubuntu server at 192.168.1.100. Username: ubuntu, password: mypassword"
-Claude: [Connects using ssh_connect tool]
-```
-
-**Running Commands:**
-```
-You: "Show disk usage"
-Claude: [Executes 'df -h' command via ssh_exec]
-
-You: "Show last 10 system logs"
-Claude: [Executes 'tail -n 10 /var/log/syslog' via ssh_exec]
-
-You: "List Docker containers"
-Claude: [Executes 'docker ps' via ssh_exec]
-```
-
-**Disconnecting:**
-```
-You: "Close SSH connection"
-Claude: [Uses ssh_disconnect tool]
-```
-
-## 🔧 Technical Details
-
-### Technologies Used
-
-- **[@modelcontextprotocol/sdk](https://github.com/modelcontextprotocol/sdk)** - MCP protocol implementation
-- **[ssh2](https://github.com/mscdex/ssh2)** - SSH2 client library
-
-### Architecture
+## 🔧 How It Works
 
 ```
 ┌─────────────────┐
-│ Claude/Cursor   │
-│   (AI Client)   │
+│ Claude / Cursor │  ← You talk here
 └────────┬────────┘
          │ MCP Protocol
-         │ (stdio)
 ┌────────▼────────┐
-│  MCP SSH Server │
-│  (This Project) │
+│  SSH MCP Server │  ← This project
 └────────┬────────┘
-         │ SSH2
-         │
+         │ SSH
 ┌────────▼────────┐
-│ Ubuntu Server   │
+│ Your Server     │  ← Commands run here
 └─────────────────┘
 ```
 
-## 🛡️ Security Notes
+---
 
-- ⚠️ Passwords are not stored in config files as plain text, only used at runtime
-- 🔒 SSH connections are encrypted with standard SSH2 protocol
-- 💡 SSH key-based authentication is recommended for production environments (will be added in future versions)
+## 🛡️ Security
+
+- Passwords and keys are **not** stored in config files—they're only used when you connect  
+- All connections use standard SSH encryption  
+- Prefer **SSH key** auth for production (GCP, AWS, etc.)  
+- Never commit private keys to git
+
+---
 
 ## 🗺️ Roadmap
 
-- [ ] SSH key support
+- [x] SSH key support
 - [ ] Multi-server management
 - [ ] SFTP file transfer
 - [ ] Port forwarding
 - [ ] Session save/load
 
-## 🤝 Contributing
+---
 
-We welcome your contributions! Feel free to send pull requests.
+## ❓ Troubleshooting
 
-1. Fork it
-2. Create your feature branch (`git checkout -b feature/amazing`)
-3. Commit your changes (`git commit -m 'feat: Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing`)
-5. Open a Pull Request
-
-## 📝 License
-
-MIT License - See [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- [Anthropic](https://anthropic.com) - For Claude and MCP protocol
-- [Model Context Protocol](https://modelcontextprotocol.io) - For excellent documentation
+| Problem | What to try |
+|---------|-------------|
+| **"Config file not found"** | Create the file if it doesn't exist. For Cursor: `~/.cursor/mcp.json` or `%USERPROFILE%\.cursor\mcp.json` |
+| **"Node not found"** | Install Node.js v18+ from [nodejs.org](https://nodejs.org/). Restart your app after installing. |
+| **"Connection failed"** | Check host, username, and password/key. For cloud VMs, ensure your SSH key path is correct (e.g. `~/.ssh/google_compute_engine`). |
+| **"MCP server not loading"** | Restart Claude Desktop or Cursor completely after editing the config. |
 
 ---
 
-**⭐ Don't forget to star the project if you like it!**
+## 🤝 Contributing
+
+Contributions are welcome!
+
+1. Fork the repo  
+2. Create a branch (`git checkout -b feature/amazing`)  
+3. Commit (`git commit -m 'feat: Add amazing feature'`)  
+4. Push (`git push origin feature/amazing`)  
+5. Open a Pull Request  
+
+---
+
+## 📝 License
+
+MIT — see [LICENSE](LICENSE) for details.
+
+---
+
+## 🙏 Thanks
+
+- [Anthropic](https://anthropic.com) — Claude & MCP  
+- [Model Context Protocol](https://modelcontextprotocol.io) — Documentation  
+- [ssh2](https://github.com/mscdex/ssh2) — Node.js SSH client  
+
+---
+
+**[Türkçe](README.tr.md)** | ⭐ If this helps you, consider starring the repo!

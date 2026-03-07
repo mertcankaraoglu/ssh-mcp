@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from "fs";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
@@ -20,12 +21,15 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       inputSchema: {
         type: "object",
         properties: {
-          host: { type: "string", description: "SSH server address" },
+          host: { type: "string", description: "SSH server address (IP or hostname)" },
           port: { type: "number", description: "SSH port (default: 22)", default: 22 },
           username: { type: "string", description: "Username" },
-          password: { type: "string", description: "Password" }
+          password: { type: "string", description: "Password (optional when using SSH key)" },
+          privateKey: { type: "string", description: "Private key content (PEM format). Use when key is in memory." },
+          privateKeyPath: { type: "string", description: "Path to private key file (e.g. ~/.ssh/id_rsa). For GCP, AWS EC2, etc." },
+          passphrase: { type: "string", description: "Passphrase for encrypted private key (optional)" }
         },
-        required: ["host", "username", "password"]
+        required: ["host", "username"]
       }
     },
     {
@@ -51,14 +55,46 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
 
   if (name === "ssh_connect") {
+    const hasPassword = args.password != null && args.password !== "";
+    const hasPrivateKey = args.privateKey != null && args.privateKey !== "";
+    const hasPrivateKeyPath = args.privateKeyPath != null && args.privateKeyPath !== "";
+
+    if (!hasPassword && !hasPrivateKey && !hasPrivateKeyPath) {
+      return {
+        content: [{
+          type: "text",
+          text: "Authentication required: provide either password, or privateKey, or privateKeyPath (e.g. ~/.ssh/id_rsa for GCP/AWS)"
+        }],
+        isError: true
+      };
+    }
+
     return new Promise((resolve) => {
       sshClient = new Client();
       sshConfig = {
         host: args.host,
         port: args.port || 22,
-        username: args.username,
-        password: args.password
+        username: args.username
       };
+
+      if (hasPassword) {
+        sshConfig.password = args.password;
+      }
+      if (hasPrivateKey) {
+        sshConfig.privateKey = args.privateKey;
+        if (args.passphrase) sshConfig.passphrase = args.passphrase;
+      } else if (hasPrivateKeyPath) {
+        try {
+          const keyPath = args.privateKeyPath.replace(/^~/, process.env.HOME || process.env.USERPROFILE || "");
+          sshConfig.privateKey = readFileSync(keyPath, "utf8");
+          if (args.passphrase) sshConfig.passphrase = args.passphrase;
+        } catch (e) {
+          return resolve({
+            content: [{ type: "text", text: `Failed to read private key: ${e.message}` }],
+            isError: true
+          });
+        }
+      }
 
       sshClient.on("ready", () => {
         resolve({
